@@ -1,0 +1,19 @@
+name: gds
+
+on:
+  push:
+  workflow_dispatch:
+
+# Build the GDS using the official Tiny Tapeout GDS action, pinned to the
+# TTSKY26a shuttle (Sky130, submission closes ~end of May 2026).
+jobs:
+  gds:
+    env:
+      OPENLANE2: 1
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build GDS
+        uses: tinytapeout/tt-gds-action@ttsky26a

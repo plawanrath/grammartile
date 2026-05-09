@@ -1,0 +1,40 @@
+name: test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+# Cocotb + Icarus Verilog functional regression. Independent of the TT
+# GDS action so it runs even before a shuttle is selected.
+jobs:
+  test:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Icarus Verilog
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y iverilog
+
+      - name: Install Python deps
+        run: pip install -r test/requirements.txt
+
+      - name: Run cocotb tests
+        working-directory: test
+        run: make
+
+      - name: Upload waveform on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tb.vcd
+          path: test/tb.vcd
+          if-no-files-found: ignore

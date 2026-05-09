@@ -1,0 +1,35 @@
+# Cocotb / sim artefacts
+test/sim_build/
+test/results.xml
+test/*.vcd
+test/*.fst
+test/*.log
+test/__pycache__/
+test/.venv/
+.venv/
+
+# OpenLane / TT build artefacts
+runs/
+src/results/
+src/reports/
+src/tmp/
+
+# Editor
+*.swp
+*.swo
+.DS_Store
+.vscode/
+.idea/
+
+# Private research notes — not for public TT submission
+docs/research-strategy.md
+notes/
+private/
+
+# Python
+*.pyc
+__pycache__/
+.pytest_cache/
+
+# Node (in case of future tooling)
+node_modules/
