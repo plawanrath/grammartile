@@ -182,7 +182,9 @@ module tt_um_grammartile (
     assign uio_oe  = 8'h00;
     assign uio_out = 8'h00;
 
-    // suppress unused-input warnings
-    wire _unused = ena | (|ui_in[7:5]);
+    // Drain unused inputs and the upper NFA-state bits (debug output uses
+    // only nfa_state[3:0]; the remaining bits are visible internally to the
+    // engine). Tying them into a single wire keeps verilator lint clean.
+    wire _unused = ena | (|ui_in[7:5]) | (|nfa_state[63:4]);
 
 endmodule

@@ -85,12 +85,18 @@ module nfa_engine (
     localparam C_L          = 5'd20;
     localparam C_S          = 5'd21;
     localparam C_N          = 5'd22;
+    /* verilator lint_off UNUSEDPARAM */
+    // The encoder produces these classes; the NFA catches them via the
+    // default branch of each state's case statement (e.g. STR_BODY in
+    // strings, everything else as a rejection path). Kept as named
+    // parameters for documentation against char_class.v.
     localparam C_B          = 5'd23;
     localparam C_SLASH      = 5'd24;
     localparam C_HEX_LO_CD  = 5'd25;
     localparam C_HEX_UP_AF  = 5'd26;
-    localparam C_EE_UP      = 5'd27;
     localparam C_STR_BODY   = 5'd28;
+    /* verilator lint_on UNUSEDPARAM */
+    localparam C_EE_UP      = 5'd27;
 
     // ---------- Stack symbols ---------------------------------------
     localparam SYM_OBJ = 4'h1;
