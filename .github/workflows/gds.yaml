@@ -4,16 +4,46 @@ on:
   push:
   workflow_dispatch:
 
-# Build the GDS using the official Tiny Tapeout GDS action, pinned to the
-# TTSKY26a shuttle (Sky130, submission closes ~end of May 2026).
+# Build, precheck, gate-level test, and publish the chip viewer.
+# Pinned to the TTSKY26a shuttle of the TT GDS action.
 jobs:
   gds:
-    env:
-      OPENLANE2: 1
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - name: checkout repo
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
 
       - name: Build GDS
-        uses: tinytapeout/tt-gds-action@ttsky26a
+        uses: TinyTapeout/tt-gds-action@ttsky26a
+        with:
+          pdk: sky130A
+
+  precheck:
+    needs: gds
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Run Tiny Tapeout Precheck
+        uses: TinyTapeout/tt-gds-action/precheck@ttsky26a
+
+  gl_test:
+    needs: gds
+    runs-on: ubuntu-24.04
+    steps:
+      - name: checkout repo
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
+
+      - name: GL test
+        uses: TinyTapeout/tt-gds-action/gl_test@ttsky26a
+
+  viewer:
+    needs: gds
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write    # to deploy to Pages
+      id-token: write # to verify the deployment originates from an appropriate source
+    steps:
+      - uses: TinyTapeout/tt-gds-action/viewer@ttsky26a

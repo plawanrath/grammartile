@@ -1,40 +1,47 @@
 name: test
-
-on:
-  push:
-  pull_request:
-  workflow_dispatch:
-
-# Cocotb + Icarus Verilog functional regression. Independent of the TT
-# GDS action so it runs even before a shuttle is selected.
+on: [push, workflow_dispatch]
 jobs:
   test:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - name: Checkout repo
+        uses: actions/checkout@v6
         with:
-          python-version: "3.11"
+          submodules: recursive
 
-      - name: Install Icarus Verilog
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y iverilog
+      - name: Install iverilog
+        shell: bash
+        run: sudo apt-get update && sudo apt-get install -y iverilog
 
-      - name: Install Python deps
+      - name: Setup python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Install Python packages
+        shell: bash
         run: pip install -r test/requirements.txt
 
-      - name: Run cocotb tests
-        working-directory: test
-        run: make
+      - name: Run tests
+        run: |
+          cd test
+          make clean
+          make
+          # `make` exits 0 even if a cocotb test fails; check results.xml.
+          ! grep failure results.xml
 
-      - name: Upload waveform on failure
-        if: failure()
-        uses: actions/upload-artifact@v4
+      - name: Test Summary
+        uses: test-summary/action@v2.4
         with:
-          name: tb.vcd
-          path: test/tb.vcd
-          if-no-files-found: ignore
+          paths: "test/results.xml"
+        if: always()
+
+      - name: upload waveform and test results
+        if: success() || failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: |
+            test/tb.fst
+            test/results.xml
+            test/output/*
